@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,54 +22,103 @@
     <meta property="og:url" content="https://dnyl.vercel.app/privacy.html" />
     <meta property="og:image" content="https://dnyl.vercel.app/assets/images/dnyl-og-card.svg" />
 
-    <!-- Favicon & Styles -->
-    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
-    <link rel="stylesheet" href="css/style.css" />
-    <script src="js/config.js" defer></script>
-    <script src="js/script.js" defer></script>
+    <!-- Browser Theme, Manifest, Favicon & Styles -->
+    <meta name="theme-color" content="#05060a" id="meta-theme-color" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("daniyal_portfolio_theme");
+          var prefersLight =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches;
+          var theme =
+            saved === "light" || saved === "dark"
+              ? saved
+              : prefersLight
+                ? "light"
+                : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (_e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+    <script src="/js/config.js" defer></script>
+    <script src="/js/script.js" defer></script>
   </head>
-  <body class="is-loading">
+  <body class="is-loaded">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
+    <div class="hero-backdrop" aria-hidden="true">
+      <div class="backdrop-radial backdrop-radial--primary"></div>
+      <div class="backdrop-radial backdrop-radial--secondary"></div>
+      <div class="backdrop-grid"></div>
+      <div class="backdrop-noise"></div>
+      <div class="backdrop-vignette"></div>
+    </div>
+
     <!-- Global Header -->
-    <header class="header" id="header" role="banner">
-      <div class="header-container">
-        <a href="/" class="header-brand" aria-label="DNYL Home">
-          <span class="brand-monogram">DNYL</span>
-          <span class="brand-divider">/</span>
-          <span class="brand-name">DANIYAL HAYAT</span>
+    <header class="site-header" id="site-header" role="banner">
+      <div class="header-inner">
+        <a href="/" class="brand-wordmark" aria-label="DNYL — Daniyal Hayat Official Home">
+          <span class="brand-dnyl-mark">DNYL</span>
+          <span class="brand-sep" aria-hidden="true">//</span>
+          <span>DANIYAL HAYAT</span>
         </a>
-        <nav class="header-nav" aria-label="Main Navigation">
-          <ul class="header-nav-list">
-            <li><a href="/" class="header-nav-link">Home</a></li>
-            <li><a href="/#work" class="header-nav-link">Work</a></li>
-            <li><a href="/#contact" class="header-nav-link">Contact</a></li>
+        <nav class="primary-nav" aria-label="Primary Portfolio Navigation">
+          <ul class="nav-list">
+            <li><a href="/" class="nav-link">Home</a></li>
+            <li><a href="/#projects" class="nav-link">Projects</a></li>
+            <li><a href="/#contact" class="nav-link">Contact</a></li>
           </ul>
         </nav>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="theme-toggle-btn"
+            id="theme-toggle-btn"
+            aria-label="Toggle color theme"
+            aria-pressed="false"
+          >
+            <span class="theme-icon theme-icon--sun" aria-hidden="true">☀</span>
+            <span class="theme-icon theme-icon--moon" aria-hidden="true">☾</span>
+          </button>
+          <a
+            href="https://github.com/DotDaniyal"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="header-action-link"
+            aria-label="Daniyal Hayat GitHub (@DotDaniyal)"
+          >
+            <span>@DotDaniyal</span>
+          </a>
+        </div>
       </div>
     </header>
 
     <!-- Main Legal Content Container -->
-    <main id="main-content" class="legal-page-main" style="padding-top: 140px; padding-bottom: 100px; min-height: 80vh;">
+    <main id="main-content" class="legal-page-main" style="position: relative; z-index: 2; padding-top: 140px; padding-bottom: 100px; min-height: 80vh;">
       <div class="section-container" style="max-width: 900px; margin: 0 auto; padding: 0 1.5rem;">
-        
-        <div class="legal-header-meta" style="margin-bottom: 3rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2rem;">
-          <span class="legal-badge" style="display:inline-block; font-size:12px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:#e2c290; background:rgba(226,194,144,0.1); padding:4px 12px; border-radius:999px; border:1px solid rgba(226,194,144,0.25); margin-bottom:1rem;">DNYL // LEGAL SPECIFICATION</span>
-          <h1 style="font-size: 2.5rem; font-weight: 800; color: #ffffff; margin-bottom: 0.75rem; tracking: -0.02em;">Privacy Policy</h1>
-          <p style="color: #94a3b8; font-size: 0.95rem;">Last updated: November 2, 2026 · Effective immediately for all visitors to <a href="https://dnyl.vercel.app/" style="color:#e2c290;">dnyl.vercel.app</a></p>
+        <div class="legal-header-meta" style="margin-bottom: 3rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 2rem;">
+          <span class="legal-badge" style="display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-gold); background: rgba(226,194,144,0.1); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(226,194,144,0.28); margin-bottom: 1rem;">DNYL // LEGAL SPECIFICATION</span>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.75rem; letter-spacing: -0.02em;">Privacy Policy</h1>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Last updated: November 2, 2026 · Effective immediately for all visitors to <a href="https://dnyl.vercel.app/" style="color: var(--accent-gold);">dnyl.vercel.app</a></p>
         </div>
 
-        <article class="legal-body" style="color: #cbd5e1; font-size: 1.05rem; line-height: 1.8;">
-          
+        <article class="legal-body" style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.8;">
           <section style="margin-bottom: 2.5rem;">
-            <h2 style="font-size: 1.4rem; color: #ffffff; margin-bottom: 1rem; font-weight: 700;">1. Overview &amp; Commitment</h2>
+            <h2 style="font-size: 1.4rem; color: var(--text-primary); margin-bottom: 1rem; font-weight: 700;">1. Overview &amp; Commitment</h2>
             <p>
-              Welcome to the official digital portfolio of <strong>Daniyal Hayat (DNYL)</strong>, accessible at <a href="https://dnyl.vercel.app/" style="color:#e2c290;">https://dnyl.vercel.app/</a>. Your privacy is paramount. This Privacy Policy outlines how personal information submitted through direct transmissions, contact forms, or communication channels on this site is collected, processed, and safeguarded.
+              Welcome to the official digital portfolio of <strong>Daniyal Hayat (DNYL)</strong>, accessible at <a href="https://dnyl.vercel.app/" style="color: var(--accent-gold);">https://dnyl.vercel.app/</a>. Your privacy is paramount. This Privacy Policy outlines how personal information submitted through direct transmissions, contact forms, or communication channels on this site is collected, processed, and safeguarded.
             </p>
           </section>
 
           <section style="margin-bottom: 2.5rem;">
-            <h2 style="font-size: 1.4rem; color: #ffffff; margin-bottom: 1rem; font-weight: 700;">2. Information We Collect</h2>
+            <h2 style="font-size: 1.4rem; color: var(--text-primary); margin-bottom: 1rem; font-weight: 700;">2. Information We Collect</h2>
             <p>
               When you submit a project inquiry or contact message via the Direct Transmission Gateway on this website, we collect the following voluntary information:
             </p>
@@ -82,7 +131,7 @@
           </section>
 
           <section style="margin-bottom: 2.5rem;">
-            <h2 style="font-size: 1.4rem; color: #ffffff; margin-bottom: 1rem; font-weight: 700;">3. How Information Is Used</h2>
+            <h2 style="font-size: 1.4rem; color: var(--text-primary); margin-bottom: 1rem; font-weight: 700;">3. How Information Is Used</h2>
             <p>
               Information collected through this website is strictly utilized to:
             </p>
@@ -97,46 +146,46 @@
           </section>
 
           <section style="margin-bottom: 2.5rem;">
-            <h2 style="font-size: 1.4rem; color: #ffffff; margin-bottom: 1rem; font-weight: 700;">4. Email Delivery &amp; Service Providers</h2>
+            <h2 style="font-size: 1.4rem; color: var(--text-primary); margin-bottom: 1rem; font-weight: 700;">4. Email Delivery &amp; Service Providers</h2>
             <p>
-              Contact form transmissions are securely dispatched to Daniyal Hayat’s personal inbox (<a href="mailto:mdaniyalhayyat@gmail.com" style="color:#e2c290;">mdaniyalhayyat@gmail.com</a>) using the official Resend API (<a href="https://resend.com/" target="_blank" rel="noopener noreferrer" style="color:#e2c290;">resend.com</a>) over HTTPS encryption. Serverless API routes are hosted on Vercel infrastructure.
+              Contact form transmissions are securely dispatched to Daniyal Hayat’s personal inbox (<a href="mailto:mdaniyalhayyat@gmail.com" style="color: var(--accent-gold);">mdaniyalhayyat@gmail.com</a>) using the official Resend API (<a href="https://resend.com/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-gold);">resend.com</a>) over HTTPS encryption. Serverless API routes are hosted on Vercel infrastructure.
             </p>
           </section>
 
           <section style="margin-bottom: 2.5rem;">
-            <h2 style="font-size: 1.4rem; color: #ffffff; margin-bottom: 1rem; font-weight: 700;">5. Cookies &amp; Local Storage</h2>
+            <h2 style="font-size: 1.4rem; color: var(--text-primary); margin-bottom: 1rem; font-weight: 700;">5. Cookies &amp; Local Storage</h2>
             <p>
               This website does not use tracking cookies or third-party analytics scripts. We utilize standard browser <code>localStorage</code> solely to save your preference for theme toggle (dark/light mode) and draft form state locally on your device for user convenience.
             </p>
           </section>
 
           <section style="margin-bottom: 2.5rem;">
-            <h2 style="font-size: 1.4rem; color: #ffffff; margin-bottom: 1rem; font-weight: 700;">6. Your Rights &amp; Data Contact</h2>
+            <h2 style="font-size: 1.4rem; color: var(--text-primary); margin-bottom: 1rem; font-weight: 700;">6. Your Rights &amp; Data Contact</h2>
             <p>
               You may request the deletion or update of any message or personal information submitted through this website at any time by contacting:
             </p>
-            <p style="margin-top: 1rem; background: #0d0d12; border: 1px solid #22222e; padding: 1rem 1.5rem; border-radius: 8px;">
+            <p style="margin-top: 1rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); padding: 1rem 1.5rem; border-radius: 8px;">
               <strong>Daniyal Hayat (DNYL)</strong><br />
-              Email: <a href="mailto:mdaniyalhayyat@gmail.com" style="color:#e2c290;">mdaniyalhayyat@gmail.com</a><br />
-              Direct Line / WhatsApp: <a href="tel:+923331001904" style="color:#e2c290;">+92 333 1001904</a>
+              Email: <a href="mailto:mdaniyalhayyat@gmail.com" style="color: var(--accent-gold);">mdaniyalhayyat@gmail.com</a><br />
+              Direct Line / WhatsApp: <a href="tel:+923331001904" style="color: var(--accent-gold);">+92 333 1001904</a>
             </p>
           </section>
-
         </article>
 
-        <div style="margin-top: 3rem; pt: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
-          <a href="/" class="cta-btn cta-btn--primary" style="display:inline-flex; align-items:center; gap:0.5rem; text-decoration:none; padding:0.75rem 1.5rem; background:#e2c290; color:#070709; font-weight:700; border-radius:8px; font-size:0.9rem;">
-            ← Return to Portfolio
+        <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-subtle);">
+          <a href="/" class="cta-btn cta-btn--primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+            <span class="cta-border-glow" aria-hidden="true"></span>
+            <span class="cta-icon" aria-hidden="true">←</span>
+            <span class="cta-text">Return to Portfolio</span>
           </a>
         </div>
-
       </div>
     </main>
 
     <!-- Footer -->
-    <footer class="footer" role="contentinfo">
-      <div class="footer-container">
-        <div class="footer-bottom-bar">
+    <footer class="site-footer" role="contentinfo" style="padding-top: 2.5rem; padding-bottom: 2.5rem;">
+      <div class="section-container" style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;">
+        <div class="footer-bottom-bar" style="margin-top: 0; border-top: none; padding-top: 0;">
           <p class="footer-copyright">
             © <span id="footer-year">2026</span> <strong>DNYL · Daniyal Hayat</strong>. All rights reserved.
           </p>

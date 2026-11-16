@@ -45,6 +45,52 @@
     document.querySelectorAll(".floating-node[data-parallax]")
   );
 
+  async function copyToClipboard(text) {
+    if (!text) return false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall through to execCommand fallback (e.g., restricted iframes)
+      }
+    }
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.top = "-9999px";
+      textarea.style.left = "-9999px";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  }
+
+  function openExternalUrl(url) {
+    try {
+      const parsed = new URL(url, window.location.origin);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return;
+      const link = document.createElement("a");
+      link.href = parsed.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch {
+      // Ignore invalid URLs
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // 1. CINEMATIC ~2S GSAP INTRO SEQUENCE ("ENTER THE WORLD OF DNYL") & HERO SYNC
   //    7-Step Opening Choreography (~2.1s total, visible by default on every load):
@@ -58,6 +104,7 @@
   //       then split curtains part seamlessly to reveal the coordinated Hero section
   // ---------------------------------------------------------------------------
   const INTRO_SESSION_KEY = "dnyl_portfolio_intro_seen_v1";
+  let activeIntroKeydownHandler = null;
 
   function initPageLoadSequence() {
     const introEl = document.getElementById("dnyl-cinematic-intro");
@@ -285,6 +332,10 @@
       }
     }
 
+    if (activeIntroKeydownHandler) {
+      window.removeEventListener("keydown", activeIntroKeydownHandler);
+    }
+    activeIntroKeydownHandler = onIntroKeyDown;
     window.addEventListener("keydown", onIntroKeyDown);
 
     if (skipBtn && skipBtn.dataset.skipBound !== "true") {
@@ -810,6 +861,10 @@
     window.replayDnylIntro = function () {
       if (!introEl) return;
       clearAllIntroTimers();
+      if (activeIntroKeydownHandler) {
+        window.removeEventListener("keydown", activeIntroKeydownHandler);
+        activeIntroKeydownHandler = null;
+      }
       if (masterIntroTl) {
         masterIntroTl.kill();
         masterIntroTl = null;
@@ -1456,17 +1511,15 @@
     copyEmailBtn.addEventListener("click", async () => {
       const email =
         copyEmailBtn.getAttribute("data-email") || "mdaniyalhayyat@gmail.com";
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(email);
-        }
+      const copied = await copyToClipboard(email);
+      if (copied) {
         copyEmailLabel.textContent = "Copied: " + email;
         showToast("Copied mdaniyalhayyat@gmail.com to your clipboard.");
         window.setTimeout(() => {
           copyEmailLabel.textContent = email;
         }, 2400);
-      } catch (_err) {
-        showToast("Direct email: mdaniyalhayyat@gmail.com");
+      } else {
+        showToast("Direct email: " + email);
       }
     });
   }
@@ -3666,7 +3719,6 @@
     const btnContinueWhatsApp = document.getElementById("btn-continue-whatsapp");
     const copySavedBtn = document.getElementById("btn-copy-saved-msg");
     const copySavedLabel = document.getElementById("copy-saved-msg-label");
-    const openEmailAppBtn = document.getElementById("btn-open-email-app");
     const sendAnotherBtn = document.getElementById("btn-send-another");
     const startConversationBtn = document.getElementById(
       "btn-start-conversation"
@@ -3804,10 +3856,8 @@
 
     // 3. Direct Copy Buttons for Email & Phone (+92 333 1001904)
     async function copyTextWithFeedback(text, btnEl, labelEl, toastNotice) {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        }
+      const copied = await copyToClipboard(text);
+      if (copied) {
         if (btnEl) btnEl.classList.add("is-copied");
         if (labelEl) labelEl.textContent = "COPIED ✓";
         showToast(toastNotice);
@@ -3815,8 +3865,8 @@
           if (btnEl) btnEl.classList.remove("is-copied");
           if (labelEl) labelEl.textContent = "COPY";
         }, 2800);
-      } catch {
-        showToast(toastNotice);
+      } else {
+        showToast("Unable to access clipboard automatically. Direct value: " + text);
       }
     }
 
@@ -3875,7 +3925,7 @@
     }
     updateStorageBadge();
 
-    // 5. Floating Labels & Inline Form Validation
+    // 5. Floating Labels & Inline Form Validation (aligned with /api/contact)
     const fieldsConfig = [
       {
         key: "name",
@@ -3883,7 +3933,11 @@
         wrap: contactSection.querySelector('[data-field-wrap="name"]'),
         errorEl: document.getElementById("contact-name-error"),
         validate: (val) => {
-          if (!val.trim()) return "Please enter your name.";
+          const clean = val.trim();
+          if (!clean) return "Please enter your name.";
+          if (clean.length < 2 || clean.length > 100) {
+            return "Please enter a valid full name (2–100 characters).";
+          }
           return "";
         }
       },
@@ -3896,7 +3950,7 @@
           const clean = val.trim();
           if (!clean) return "Please enter your email address.";
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          if (!emailRegex.test(clean)) {
+          if (!emailRegex.test(clean) || clean.length > 254) {
             return "Please enter a valid email format (e.g., name@domain.com).";
           }
           return "";
@@ -3908,7 +3962,11 @@
         wrap: contactSection.querySelector('[data-field-wrap="subject"]'),
         errorEl: document.getElementById("contact-subject-error"),
         validate: (val) => {
-          if (!val.trim()) return "Please enter a subject for your message.";
+          const clean = val.trim();
+          if (!clean) return "Please enter a subject for your message.";
+          if (clean.length < 2 || clean.length > 150) {
+            return "Please enter a clear subject (2–150 characters).";
+          }
           return "";
         }
       },
@@ -3918,7 +3976,11 @@
         wrap: contactSection.querySelector('[data-field-wrap="message"]'),
         errorEl: document.getElementById("contact-message-error"),
         validate: (val) => {
-          if (!val.trim()) return "Please enter your project details or message.";
+          const clean = val.trim();
+          if (!clean) return "Please enter your project details or message.";
+          if (clean.length < 10 || clean.length > 5000) {
+            return "Please provide your message details (10–5000 characters).";
+          }
           return "";
         }
       }
@@ -4096,7 +4158,13 @@
             body: JSON.stringify(payload)
           });
 
-          const data = await response.json();
+          const rawText = await response.text();
+          let data = {};
+          try {
+            data = rawText ? JSON.parse(rawText) : {};
+          } catch {
+            data = {};
+          }
 
           if (!response.ok || !data.success) {
             const errorMsg = data.error || "Unable to deliver message at this moment. Please connect directly via WhatsApp or phone.";
@@ -4201,17 +4269,15 @@
     if (copySavedBtn) {
       copySavedBtn.addEventListener("click", async () => {
         if (!lastFormattedMessage) return;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(lastFormattedMessage);
-          }
+        const copied = await copyToClipboard(lastFormattedMessage);
+        if (copied) {
           if (copySavedLabel) copySavedLabel.textContent = "MESSAGE COPIED ✓";
           showToast("Copied your saved message to the clipboard.");
           window.setTimeout(() => {
             if (copySavedLabel) copySavedLabel.textContent = "COPY MESSAGE";
           }, 2800);
-        } catch {
-          showToast("Copied your saved message to the clipboard.");
+        } else {
+          showToast("Clipboard permission blocked. Please select and copy your summary manually.");
         }
       });
     }
@@ -4675,7 +4741,7 @@
     // -------------------------------------------------------------------------
     mm.add("(prefers-reduced-motion: reduce)", () => {
       const allTargets = document.querySelectorAll(
-        ".reveal-line, .char-unit, .about-reveal-line, .word-unit, .about-eyebrow, .skills-eyebrow, .projects-eyebrow, .journey-eyebrow, .services-eyebrow-wrap, .contact-eyebrow-wrap, .footer-closing-eyebrow, .skills-intro, .projects-intro, .journey-intro, .services-intro-wrap, .contact-intro-wrap, .footer-closing-subtext, #profile-frame, #profile-image, #about-image-rig, #about-image, .about-float-card, .project-monolith, .monolith-stage, .archive-card, .skill-card, .timeline-card, .service-card, .services-stage-card, .contact-orb-card, .contact-channel-item, .footer-avatar-link, .footer-avatar-img, .footer-brand-col, .footer-nav-col, .footer-deployments-col, .footer-contact-col, .footer-monument-wrap, .footer-monument-text, .section-transition-bridge, .bridge-line, .bridge-glow, .about-stat-item, .skills-filter-bar, .projects-toolbar, .projects-archive-head, .journey-story-arc, .story-arc-step, .timeline-spine-progress, .currently-card, .contact-form-shell, .contact-climax-cta, .footer-status-bar, .signal-bar"
+        ".reveal-line, .char-unit, .about-reveal-line, .word-unit, .about-eyebrow, .skills-eyebrow, .projects-eyebrow, .journey-eyebrow, .services-eyebrow-wrap, .contact-eyebrow-wrap, .footer-closing-eyebrow, .skills-intro, .projects-intro, .journey-intro, .services-intro-wrap, .contact-intro-wrap, .footer-closing-subtext, #profile-frame, #profile-image, #about-image-rig, #about-image, .about-float-card, .project-monolith, .monolith-stage, .archive-card, .skill-card, .timeline-card, .service-card, .services-stage-card, .contact-orb-card, .contact-channel-item, .footer-avatar-link, .footer-avatar-img, .footer-brand-col, .footer-nav-col, .footer-deployments-col, .footer-contact-col, .footer-monument-wrap, .footer-monument-wordmark, .section-transition-bridge, .bridge-line, .bridge-glow, .about-stat-item, .skills-filter-bar, .projects-toolbar, .projects-archive-head, .journey-story-arc, .story-arc-step, .timeline-spine-progress, .currently-card, .contact-form-shell, .contact-climax-cta, .footer-status-bar, .signal-bar"
       );
 
       gsapInstance.set(allTargets, {
@@ -5870,7 +5936,7 @@
       }
 
       const footerMonumentWrap = document.querySelector(".footer-monument-wrap");
-      const footerMonumentText = document.querySelector(".footer-monument-text");
+      const footerMonumentText = document.querySelector(".footer-monument-wordmark");
       if (footerMonumentWrap && footerMonumentText) {
         footerMonumentWrap.setAttribute("data-gsap-controlled", "true");
         footerMonumentText.setAttribute("data-gsap-controlled", "true");
@@ -6028,14 +6094,12 @@
         actionLabel: "COPY ⎘",
         keywords: "copy email mdaniyalhayyat gmail",
         run: async () => {
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              await navigator.clipboard.writeText("mdaniyalhayyat@gmail.com");
-            }
-          } catch {
-            // Ignore clipboard errors
-          }
-          showToast("Copied mdaniyalhayyat@gmail.com to your clipboard.");
+          const copied = await copyToClipboard("mdaniyalhayyat@gmail.com");
+          showToast(
+            copied
+              ? "Copied mdaniyalhayyat@gmail.com to your clipboard."
+              : "Direct email: mdaniyalhayyat@gmail.com"
+          );
         }
       },
       {
@@ -6046,14 +6110,12 @@
         actionLabel: "COPY ⎘",
         keywords: "copy phone call number +923331001904",
         run: async () => {
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              await navigator.clipboard.writeText("+92 333 1001904");
-            }
-          } catch {
-            // Ignore clipboard errors
-          }
-          showToast("Copied +92 333 1001904 to your clipboard.");
+          const copied = await copyToClipboard("+92 333 1001904");
+          showToast(
+            copied
+              ? "Copied +92 333 1001904 to your clipboard."
+              : "Direct phone: +92 333 1001904"
+          );
         }
       },
       {
@@ -6064,7 +6126,7 @@
         actionLabel: "GITHUB ↗",
         keywords: "github source code repositories dotdaniyal",
         run: () => {
-          window.open("https://github.com/DotDaniyal", "_blank", "noopener,noreferrer");
+          openExternalUrl("https://github.com/DotDaniyal");
         }
       },
       {
@@ -6075,7 +6137,7 @@
         actionLabel: "LINKEDIN ↗",
         keywords: "linkedin connect social professional dotdaniyal network in/dotdaniyal career",
         run: () => {
-          window.open("https://www.linkedin.com/in/dotdaniyal", "_blank", "noopener,noreferrer");
+          openExternalUrl("https://www.linkedin.com/in/dotdaniyal");
         }
       },
       {
@@ -6086,7 +6148,7 @@
         actionLabel: "INSTAGRAM ↗",
         keywords: "instagram follow dot_daniyal creative photo social visual design feed",
         run: () => {
-          window.open("https://www.instagram.com/dot_daniyal", "_blank", "noopener,noreferrer");
+          openExternalUrl("https://www.instagram.com/dot_daniyal");
         }
       }
     ];
@@ -6425,7 +6487,8 @@
   function runSafeInit(initFn) {
     try {
       initFn();
-    } catch {
+    } catch (err) {
+      console.error("[DNYL INIT ERROR]", err);
       // Ensure body is never left locked in is-loading if an unexpected runtime error occurs
       body.classList.remove("is-loading");
       body.classList.add("is-loaded");

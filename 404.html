@@ -11,10 +11,30 @@
     <meta name="robots" content="noindex, follow" />
     <meta name="googlebot" content="noindex, follow" />
     <link rel="canonical" href="https://dnyl.vercel.app/" />
-    <meta name="theme-color" content="#05060a" />
+    <meta name="theme-color" content="#05060a" id="meta-theme-color" />
+    <meta name="color-scheme" content="dark light" />
     <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="stylesheet" href="/css/style.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("daniyal_portfolio_theme");
+          var prefersLight =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches;
+          var theme =
+            saved === "light" || saved === "dark"
+              ? saved
+              : prefersLight
+                ? "light"
+                : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (_e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
   </head>
   <body class="is-loaded">
     <a href="#main-404" class="skip-link">Skip to main content</a>

@@ -441,9 +441,43 @@
     }
   }
 
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function sanitizeUrl(rawUrl, fallbackUrl) {
+    const candidates = [rawUrl, fallbackUrl, "https://github.com/DotDaniyal"];
+    for (let i = 0; i < candidates.length; i += 1) {
+      const candidate = candidates[i];
+      if (typeof candidate !== "string" || !candidate.trim()) continue;
+      try {
+        const parsed = new URL(candidate.trim(), "https://github.com");
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+      } catch {
+        // Skip invalid URLs
+      }
+    }
+    return "https://github.com/DotDaniyal";
+  }
+
   function formatTime(timestamp) {
     const date = new Date(timestamp);
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  function renderSyncStatusBadge(error) {
+    if (error) {
+      const safeError = escapeHtml(error);
+      return '<span id="sync-status-badge" class="sync-warn" title="' + safeError + '">⚡ (Verified Master Mode)</span>';
+    }
+    return '<span id="sync-status-badge" class="sync-live-badge">● 26 Public Repos Live</span>';
   }
 
   function renderSyncWidget(timestamp, fromCache, error) {
@@ -459,8 +493,8 @@
         '<div class="sync-info">' +
           '<span class="sync-status-dot" id="sync-dot"></span>' +
           '<span class="sync-label">GITHUB LIVE SYNC: <strong id="sync-account">@DotDaniyal</strong></span>' +
-          '<span class="sync-time" id="sync-time">Last synced: ' + formatTime(timestamp) + '</span>' +
-          (error ? '<span class="sync-warn" title="' + error + '">⚡ (Verified Master Mode)</span>' : '<span class="sync-live-badge">● 26 Public Repos Live</span>') +
+          '<span class="sync-time" id="sync-time">Last synced: ' + escapeHtml(formatTime(timestamp)) + '</span>' +
+          renderSyncStatusBadge(error) +
         '</div>' +
         '<div class="sync-actions">' +
           '<button type="button" id="btn-refresh-github" class="sync-refresh-btn" data-cursor-text="SYNC" aria-label="Refresh GitHub Repositories">' +
@@ -487,6 +521,17 @@
       const timeEl = document.getElementById("sync-time");
       if (timeEl) {
         timeEl.textContent = "Last synced: " + formatTime(timestamp);
+      }
+      const badgeEl = document.getElementById("sync-status-badge") || syncBar.querySelector(".sync-warn, .sync-live-badge");
+      if (badgeEl) {
+        badgeEl.className = error ? "sync-warn" : "sync-live-badge";
+        if (error) {
+          badgeEl.setAttribute("title", String(error));
+          badgeEl.textContent = "⚡ (Verified Master Mode)";
+        } else {
+          badgeEl.removeAttribute("title");
+          badgeEl.textContent = "● 26 Public Repos Live";
+        }
       }
     }
   }
@@ -545,11 +590,19 @@
       } else {
         // Brand new repository published on GitHub! Dynamically create and prepend
         const num = (idx + 7).toString().padStart(2, "0");
-        const lang = repo.language || "Code";
-        const stars = repo.stargazers_count || 0;
-        const forks = repo.forks_count || 0;
-        const liveUrl = repo.homepage || repo.html_url;
-        const updatedDate = new Date(repo.updated_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+        const safeLang = escapeHtml(repo.language || "Code");
+        const safeRepoName = escapeHtml(repo.name || "");
+        const safeTitle = escapeHtml(repo.title || repo.name || "Project");
+        const safeDescription = escapeHtml(repo.description || "");
+        const stars = Number(repo.stargazers_count) || 0;
+        const forks = Number(repo.forks_count) || 0;
+        const safeRepoUrl = escapeHtml(sanitizeUrl(repo.html_url, "https://github.com/DotDaniyal"));
+        const safeLiveUrl = escapeHtml(sanitizeUrl(repo.homepage, repo.html_url));
+        const safeUpdatedDate = escapeHtml(
+          repo.updated_at
+            ? new Date(repo.updated_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })
+            : ""
+        );
 
         const article = document.createElement("article");
         article.className = "archive-card is-inview";
@@ -563,18 +616,18 @@
               '<div class="archive-meta">' +
                 '<span class="archive-num">' + num + '</span>' +
                 '<span aria-hidden="true">/</span>' +
-                '<span>' + lang + '</span>' +
+                '<span>' + safeLang + '</span>' +
                 '<span aria-hidden="true">·</span>' +
-                '<span class="archive-stats-badge" data-repo-stats="' + repo.name + '">⭐ ' + stars + ' · 🔀 ' + forks + '</span>' +
+                '<span class="archive-stats-badge" data-repo-stats="' + safeRepoName + '">⭐ ' + stars + ' · 🔀 ' + forks + '</span>' +
               '</div>' +
               '<div class="archive-links">' +
-                '<a href="' + repo.html_url + '" target="_blank" rel="noopener noreferrer" class="archive-icon-link" aria-label="' + repo.title + ' GitHub Repository" title="Source Code">' +
+                '<a href="' + safeRepoUrl + '" target="_blank" rel="noopener noreferrer" class="archive-icon-link" aria-label="' + safeTitle + ' GitHub Repository" title="Source Code">' +
                   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
                     '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />' +
                     '<path d="M9 18c-4.51 2-5-2-7-2" />' +
                   '</svg>' +
                 '</a>' +
-                '<a href="' + liveUrl + '" target="_blank" rel="noopener noreferrer" class="archive-icon-link" aria-label="' + repo.title + ' Live Deployment" title="Live Demo">' +
+                '<a href="' + safeLiveUrl + '" target="_blank" rel="noopener noreferrer" class="archive-icon-link" aria-label="' + safeTitle + ' Live Deployment" title="Live Demo">' +
                   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
                     '<path d="M7 17L17 7" />' +
                     '<path d="M7 7h10v10" />' +
@@ -583,20 +636,20 @@
               '</div>' +
             '</div>' +
             '<div class="archive-card-body">' +
-              '<h4 class="archive-card-title">' + repo.title + '</h4>' +
-              '<p class="archive-card-desc">' + repo.description + '</p>' +
+              '<h4 class="archive-card-title">' + safeTitle + '</h4>' +
+              '<p class="archive-card-desc">' + safeDescription + '</p>' +
             '</div>' +
             '<div class="archive-card-footer">' +
               '<div class="archive-stack">' +
-                '<span>' + lang + '</span>' +
+                '<span>' + safeLang + '</span>' +
                 '<span aria-hidden="true">·</span>' +
-                '<span class="archive-updated-date" data-repo-date="' + repo.name + '">' + updatedDate + '</span>' +
+                '<span class="archive-updated-date" data-repo-date="' + safeRepoName + '">' + safeUpdatedDate + '</span>' +
               '</div>' +
               '<div class="archive-action-group">' +
-                '<a href="' + liveUrl + '" target="_blank" rel="noopener noreferrer" class="archive-case-btn" style="text-decoration: none;">' +
+                '<a href="' + safeLiveUrl + '" target="_blank" rel="noopener noreferrer" class="archive-case-btn" style="text-decoration: none;">' +
                   'Live Demo ↗' +
                 '</a>' +
-                '<a href="' + repo.html_url + '" target="_blank" rel="noopener noreferrer" class="archive-case-btn archive-repo-btn" style="text-decoration: none;">' +
+                '<a href="' + safeRepoUrl + '" target="_blank" rel="noopener noreferrer" class="archive-case-btn archive-repo-btn" style="text-decoration: none;">' +
                   'Repo →' +
                 '</a>' +
               '</div>' +
