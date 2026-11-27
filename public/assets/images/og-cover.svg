@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0e17" />
+      <stop offset="50%" stop-color="#05060a" />
+      <stop offset="100%" stop-color="#030408" />
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="60%" stop-color="#f5f5f0" />
+      <stop offset="100%" stop-color="#e2c290" />
+    </linearGradient>
+    <radialGradient id="glowPrimary" cx="15%" cy="20%" r="55%" fx="15%" fy="20%">
+      <stop offset="0%" stop-color="rgba(56, 189, 248, 0.18)" />
+      <stop offset="100%" stop-color="transparent" />
+    </radialGradient>
+    <radialGradient id="glowAccent" cx="85%" cy="80%" r="60%" fx="85%" fy="80%">
+      <stop offset="0%" stop-color="rgba(226, 194, 144, 0.14)" />
+      <stop offset="100%" stop-color="transparent" />
+    </radialGradient>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1200" height="630" fill="url(#bgGrad)" />
+  <rect width="1200" height="630" fill="url(#glowPrimary)" />
+  <rect width="1200" height="630" fill="url(#glowAccent)" />
+
+  <!-- Grid overlay lines -->
+  <g stroke="rgba(245, 245, 240, 0.04)" stroke-width="1">
+    <line x1="0" y1="126" x2="1200" y2="126" />
+    <line x1="0" y1="252" x2="1200" y2="252" />
+    <line x1="0" y1="378" x2="1200" y2="378" />
+    <line x1="0" y1="504" x2="1200" y2="504" />
+    <line x1="200" y1="0" x2="200" y2="630" />
+    <line x1="600" y1="0" x2="600" y2="630" />
+    <line x1="1000" y1="0" x2="1000" y2="630" />
+  </g>
+
+  <!-- Outer Architectural Border Frame -->
+  <rect x="40" y="40" width="1120" height="550" rx="16" fill="none" stroke="rgba(245, 245, 240, 0.12)" stroke-width="2" />
+  <rect x="52" y="52" width="1096" height="526" rx="10" fill="none" stroke="rgba(56, 189, 248, 0.22)" stroke-width="1" />
+
+  <!-- Brand Badge Header -->
+  <g transform="translate(90, 110)">
+    <rect x="0" y="0" width="230" height="38" rx="19" fill="rgba(56, 189, 248, 0.1)" stroke="rgba(56, 189, 248, 0.3)" stroke-width="1.5" />
+    <circle cx="20" cy="19" r="5" fill="#38bdf8" />
+    <text x="38" y="24" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#38bdf8" letter-spacing="2.5">DNYL // 2026 ARCHIVE</text>
+  </g>
+
+  <!-- Main Heading: Daniyal Hayat (DNYL) -->
+  <g transform="translate(90, 230)">
+    <text x="0" y="0" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" fill="url(#textGrad)" letter-spacing="-0.02em">
+      Daniyal Hayat
+    </text>
+    <text x="0" y="72" font-family="system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#38bdf8" letter-spacing="0.05em">
+      Full-Stack Developer &amp; Creative Builder
+    </text>
+  </g>
+
+  <!-- Subtitle / Tech Stack Highlights -->
+  <g transform="translate(90, 420)">
+    <text x="0" y="0" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="500" fill="#94a3b8" letter-spacing="0.08em">
+      React · TypeScript · Node.js · Kotlin Android · Google Gemini AI
+    </text>
+  </g>
+
+  <!-- Bottom Bar: URL & Social Handle -->
+  <g transform="translate(90, 500)">
+    <line x1="0" y1="0" width="1020" x2="1020" y2="0" stroke="rgba(245, 245, 240, 0.1)" stroke-width="1" />
+    <text x="0" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#e2c290" letter-spacing="0.1em">
+      dnyl.vercel.app
+    </text>
+    <text x="1020" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#94a3b8" text-anchor="end" letter-spacing="0.05em">
+      @DotDaniyal
+    </text>
+  </g>
+</svg>

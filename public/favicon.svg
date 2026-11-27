@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="dnylGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#e2c290" />
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0e17" />
+      <stop offset="100%" stop-color="#05060a" />
+    </linearGradient>
+  </defs>
+  <!-- Background Card -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <!-- Subtle border stroke -->
+  <rect x="12" y="12" width="488" height="488" rx="100" fill="none" stroke="url(#dnylGrad)" stroke-width="6" stroke-opacity="0.4" />
+  <!-- Letter D Monogram -->
+  <path d="M140 120H260C350 120 410 175 410 256C410 337 350 392 260 392H140V120ZM240 316H250C302 316 334 290 334 256C334 222 302 196 250 196H240V316Z" fill="url(#dnylGrad)" />
+  <!-- Accent dot -->
+  <circle cx="370" cy="356" r="18" fill="#e2c290" />
+</svg>

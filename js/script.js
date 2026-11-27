@@ -2997,6 +2997,9 @@
       });
     });
 
+    const monolithCards = Array.from(projectsSection.querySelectorAll('.project-monolith'));
+    const archiveCards = Array.from(projectsSection.querySelectorAll('.archive-card'));
+
     // 3. Mouse Spotlight & 3D Tilt on Flagship Visual Stages (Clamped <= 4 deg)
     if (isFinePointer && !prefersReducedMotion) {
       monolithCards.forEach((monolith) => {
